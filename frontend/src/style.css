@@ -697,3 +697,17 @@ a.kpi:hover { border-color: var(--blue-200); box-shadow: var(--shadow); transfor
   .alert-chip { width: 100%; }
   .alert-chip span { flex: 1; }
 }
+
+/* ---------- Accounting ---------- */
+.alert.warning { background: var(--warning-bg); color: var(--warning); border-color: #f3d9a8; }
+@media print {
+  /* Printing from an open side panel (dunning letters, run detail): print the panel only */
+  body:has(.overlay) #app { display: none; }
+  .overlay { position: static; display: block; background: none; backdrop-filter: none; animation: none; }
+  .slide-over { width: auto; height: auto; box-shadow: none; animation: none; }
+  .slide-over > header, .slide-over > footer { display: none; }
+  .slide-body { overflow: visible !important; padding: 0 !important; }
+}
+.card.padded { padding: 1.1rem 1.25rem; }
+.card.padded > h3 { margin: 0 0 .9rem; font-size: 1rem; }
+.slide-over.wide { width: min(900px, 100%); }

@@ -4,7 +4,8 @@ import AppIcon from './AppIcon.vue';
 import { t } from '../i18n';
 
 // Side panel for forms. <Teleport> renders it under <body> so it overlays the whole layout.
-defineProps({ title: String });
+// wide: for tables (budget vs actual, reports) that need more room than a form
+defineProps({ title: String, wide: Boolean });
 const emit = defineEmits(['close']);
 
 const onKey = (e) => e.key === 'Escape' && emit('close');
@@ -15,7 +16,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
 <template>
   <Teleport to="body">
     <div class="overlay" @click.self="emit('close')">
-      <aside class="slide-over" role="dialog" :aria-label="title">
+      <aside class="slide-over" :class="{ wide }" role="dialog" :aria-label="title">
         <header>
           <h2>{{ title }}</h2>
           <button class="icon-btn" :aria-label="t('common.close')" @click="emit('close')"><AppIcon name="x" /></button>

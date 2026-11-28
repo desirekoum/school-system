@@ -132,6 +132,32 @@ It also creates one demo account per role (password `SchoolDoc2026`, already cha
 the first sign-in shows a QR code). `--reset` deletes all users too: run `create-admin` again afterwards if needed.
 Never keep these accounts on a real server.
 
+## OHADA accounting module (optional)
+
+A full SYSCOHADA (revised) accounting for CEMAC schools, switched on in `backend/.env`:
+
+```bash
+ACCOUNTING_ENABLED=true      # or EDITION=ohada
+```
+
+Off (the default), its API answers `404 MODULE_OFF`, its tables are not created and its menu and pages are hidden.
+On, the next start runs its migrations, seeds the chart of accounts and books the existing payments, sales and
+expenses (idempotent catch-up; later operations are booked as they happen).
+
+| Area | What it covers |
+|---|---|
+| Chart, journals, ledgers | SYSCOHADA chart adapted to schools; journals VT, AC, CA, BQ, MM, PA, OD, AN; trial balance, general and third-party ledgers; immutable posted entries, reversals, period locks, year-end close with carry-forward |
+| Student receivables | Invoices for extra fees, discounts and scholarships, sibling families, aged balance, dunning letters, receipts |
+| Treasury | Cash sessions with billetage, banks, Mobile Money, transfers, bank reconciliation (auto-match), EUR/USD |
+| Purchases | Suppliers, purchase orders and supplier invoices with an approval workflow, VAT and withholding |
+| Payroll | CNPS / IRPP (Cameroon verified, other CEMAC countries a generic model), vacataire hours from attendance or the timetable, payslips |
+| Fixed assets | Register, linear and declining depreciation, year-end run, disposals |
+| Budget | Budget vs actual by account prefix, with alerts |
+| Statements and taxes | Balance sheet, income statement, TFT, SMT, notes, DSF (Excel) and FEC exports; VAT, withholding, payroll taxes, CNPS and patente calendar |
+
+Code: `backend/src/modules/accounting/` and `frontend/src/views/accounting/`. It runs on PostgreSQL and MariaDB.
+Roles and segregation of duties: [docs/ROLES.md](docs/ROLES.md).
+
 ## API
 
 Every endpoint except `/api/health` and `/api/auth/*` needs a session cookie and the role permission listed in

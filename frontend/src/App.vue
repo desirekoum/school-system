@@ -32,12 +32,29 @@ const nav = [
     { to: '/finances/expenses', perm: 'expenses:read', label: 'expenses', icon: 'expense' },
     { to: '/finances/reports', perm: 'reports:read', label: 'financialReports', icon: 'chart' },
   ] },
+  // Shown only when the OHADA accounting module is on (EDITION=ohada or ACCOUNTING_ENABLED=true in the backend .env)
+  { group: 'accounting', feature: 'accounting', items: [
+    { to: '/accounting', perm: ['accounting:read', 'audit:read'], label: 'accDashboard', icon: 'book', exact: true },
+    { to: '/accounting/entries', perm: ['accounting:read', 'audit:read'], label: 'accEntries', icon: 'list' },
+    { to: '/accounting/ledger', perm: ['accounting:read', 'audit:read'], label: 'accLedger', icon: 'scale' },
+    { to: '/accounting/receivables', perm: ['accounting:read', 'receivables:write', 'cash:operate'], label: 'accReceivables', icon: 'wallet' },
+    { to: '/accounting/treasury', perm: ['accounting:read', 'treasury:write', 'cash:operate'], label: 'accTreasury', icon: 'bank' },
+    { to: '/accounting/purchases', perm: ['accounting:read', 'purchases:write', 'purchases:approve'], label: 'accPurchases', icon: 'cart' },
+    { to: '/accounting/payroll', perm: 'payroll:read', label: 'accPayroll', icon: 'teachers' },
+    { to: '/accounting/assets', perm: ['accounting:read', 'assets:write'], label: 'accAssets', icon: 'building' },
+    { to: '/accounting/budgets', perm: ['accounting:read', 'budget:write', 'budget:approve'], label: 'accBudget', icon: 'target' },
+    { to: '/accounting/taxes', perm: ['accounting:read', 'taxes:write'], label: 'accTaxes', icon: 'percent' },
+    { to: '/accounting/statements', perm: ['accounting:read', 'audit:read'], label: 'accStatements', icon: 'chart' },
+    { to: '/accounting/accounts', perm: ['accounting:read', 'audit:read'], label: 'accChart', icon: 'sheet' },
+    { to: '/accounting/settings', perm: ['accounting:read', 'audit:read'], label: 'accSettings', icon: 'settings' },
+  ] },
   { group: 'administration', items: [{ to: '/users', perm: 'users:manage', label: 'users', icon: 'shield' }] },
 ];
 
 // Only the pages the role can open; a group with no page left is hidden
-const { user, can } = useAuth();
+const { user, can, hasFeature } = useAuth();
 const visibleNav = computed(() => nav
+  .filter((g) => !g.feature || hasFeature(g.feature))
   .map((g) => ({ ...g, items: g.items.filter((i) => !i.perm || can(i.perm)) }))
   .filter((g) => g.items.length));
 
