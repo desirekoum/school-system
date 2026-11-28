@@ -141,7 +141,7 @@ export async function getSession(id, db = { query }) {
  * Closing: the cashier counts the notes and coins (billetage). Expected = opening + receipts − payouts.
  * A difference is posted at once: shortage D 6588 / C 5711, surplus D 5711 / C 7588.
  */
-export async function closeSession(id, { denominations = {}, counted, notes }, who) {
+export async function closeSession(id, { denominations = {}, counted, notes, confirm_difference = false }, who) {
   return tx(async (c) => {
     await lockBooks(c);
     const { rows: [cur] } = await c.query('SELECT * FROM accounting_cash_sessions WHERE id = $1 FOR UPDATE', [id]);
@@ -153,6 +153,11 @@ export async function closeSession(id, { denominations = {}, counted, notes }, w
     const total = counted !== undefined && counted !== null && counted !== '' ? int(counted) : fromCount;
     if (total < 0) throw new HttpError(400, 'The counted amount cannot be negative');
     const difference = total - cs.expected_now;
+    // A large gap is usually a counting or recording mistake (or cash taken to the bank without an entry): confirm it first
+    if (Math.abs(difference) > Math.max(50_000, cs.expected_now * 0.05) && !confirm_difference) {
+      throw new HttpError(409, `Difference of ${difference} FCFA (expected ${cs.expected_now}, counted ${total}): count again, record the missing operations, or confirm the difference`);
+    }
+    if (difference && !notes?.trim()) throw new HttpError(400, 'Explain the difference in the notes');
     let entryId = null;
     if (difference) {
       const s = await getSettings(c);
