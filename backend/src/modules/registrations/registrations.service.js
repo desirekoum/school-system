@@ -1,5 +1,6 @@
 import { HttpError } from '../../middleware/errors.js';
 import { tx, recordPayment, requestPlan, syncStatus } from '../finances/finances.service.js';
+import { emit } from '../../events/bus.js';
 
 /**
  * Registers a student in a class inside a transaction.
@@ -68,6 +69,7 @@ export async function setStatus(id, status) {
       if (status === 'pending' && confirmable) throw new HttpError(409, 'The tuition (or first instalment) is paid: the registration is confirmed');
       await client.query('UPDATE registrations SET status = $2 WHERE id = $1', [id, status]);
     }
+    await emit(client, 'registration.changed', { id: Number(id) }); // a cancelled registration is no longer billed
     const { rows: [saved] } = await client.query('SELECT * FROM registrations WHERE id = $1', [id]);
     return saved;
   });

@@ -1,6 +1,7 @@
 import { query, valuesList } from '../../db/pool.js';
 import { HttpError } from '../../middleware/errors.js';
 import { tx, METHODS } from '../finances/finances.service.js';
+import { emit } from '../../events/bus.js';
 
 export const ITEM_CATEGORIES = ['uniform', 'books', 'supplies', 'documents', 'services', 'other'];
 export const EXPENSE_CATEGORIES = ['stock', 'supplies', 'furniture', 'equipment', 'maintenance', 'utilities', 'transport', 'events', 'other'];
@@ -77,6 +78,7 @@ export async function createSale({ student_id, buyer_name, academic_year, lines,
     for (const it of items.filter((i) => i.stock !== null)) {
       await client.query('UPDATE items SET stock = stock - $2 WHERE id = $1', [it.id, qty.get(it.id)]);
     }
+    await emit(client, 'sale.changed', { id: s.id });
     return s.id;
   });
   return sale(id);
@@ -93,6 +95,7 @@ export async function voidSale(id, reason) {
     const { rows: back } = await client.query(
       'SELECT item_id, SUM(quantity)::int AS quantity FROM sale_items WHERE sale_id = $1 GROUP BY item_id ORDER BY item_id', [id]);
     for (const b of back) await client.query('UPDATE items SET stock = stock + $2 WHERE id = $1 AND stock IS NOT NULL', [b.item_id, b.quantity]);
+    await emit(client, 'sale.changed', { id: Number(id) });
   });
   return sale(id);
 }
@@ -128,6 +131,7 @@ export async function createExpense(body) {
       VALUES ($1, $2, $3, $4, $5, $6, $7, COALESCE($8::date, current_date), $9, $10, $11, $12) RETURNING id`,
       [year, item ? 'stock' : category, description?.trim() || `Restock: ${item.name}`, supplier || null, item?.id ?? null,
         Number(quantity), Number(unit_price), spent_at || null, method, reference || null, approved_by || null, notes || null]);
+    await emit(client, 'expense.changed', { id: e.id });
     return e.id;
   });
   return expense(id);
@@ -148,6 +152,7 @@ export async function voidExpense(id, reason) {
       await client.query('UPDATE items SET stock = stock - $2 WHERE id = $1 AND stock IS NOT NULL', [e.item_id, e.quantity]);
     }
     await client.query('UPDATE expenses SET voided_at = now(), void_reason = $2 WHERE id = $1', [id, reason.trim()]);
+    await emit(client, 'expense.changed', { id: Number(id) });
   });
   return expense(id);
 }

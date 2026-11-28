@@ -19,6 +19,8 @@ import imports from './modules/import/import.routes.js';
 import timetable from './modules/timetable/timetable.routes.js';
 import attendance from './modules/attendance/attendance.routes.js';
 import dashboardRoutes from './modules/dashboard/dashboard.routes.js';
+import { mountAccounting, accountingOff } from './modules/accounting/index.js';
+import { isEnabled } from './config/editions.js';
 import { errorHandler } from './middleware/errors.js';
 import { loadUser, requireAuth, authorize, checkOrigin, requireHttps } from './middleware/auth.js';
 
@@ -43,6 +45,8 @@ app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); next
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api', loadUser);
 app.use('/api/auth', auth);
+// OHADA accounting module, switched on in .env (EDITION=ohada or ACCOUNTING_ENABLED=true). Off, its API only says how to enable it.
+if (!isEnabled('accounting')) app.use('/api/accounting', accountingOff);
 // Everything below needs a signed-in user whose role has the permission (see the ACCESS table)
 app.use('/api', requireAuth, authorize);
 app.use('/api/users', users);
@@ -61,6 +65,7 @@ app.use('/api/import', imports);
 app.use('/api/timetable', timetable);
 app.use('/api/attendance', attendance);
 app.use('/api/dashboard', dashboardRoutes);
+mountAccounting(app);
 
 // Single-process deployment (shared hosting such as Hostinger's Node.js apps): the API also serves the built
 // Vue app from frontend/dist. Off by default: in development Vite serves the frontend, and on a VPS Caddy/nginx does.

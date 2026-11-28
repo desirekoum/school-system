@@ -271,7 +271,7 @@ const cacheSet = (k, v) => { if (cache.size > 2000) cache.clear(); cache.set(k, 
 
 // ---------- errors: MySQL errno → PostgreSQL SQLSTATE, so errorHandler and the services stay unchanged ----------
 
-const ERRNO = { 1062: '23505', 1451: '23503', 1452: '23503', 1048: '23502', 1364: '23502', 3819: '23514', 4025: '23514', 1265: '22P02', 1366: '22P02', 1292: '22P02', 1411: '22P02', 1264: '22003', 1213: '40P01', 1205: '55P03' };
+const ERRNO = { 1062: '23505', 1451: '23503', 1452: '23503', 1048: '23502', 1364: '23502', 3819: '23514', 4025: '23514', 1265: '22P02', 1366: '22P02', 1292: '22P02', 1411: '22P02', 1264: '22003', 1213: '40P01', 1205: '55P03', 1644: 'P0001' };
 function asPgError(e) {
   if (!e.errno || !ERRNO[e.errno]) return e;
   const err = new Error(e.sqlMessage ?? e.message);

@@ -1,3 +1,5 @@
+import { isEnabled } from '../../config/editions.js';
+
 /**
  * Role-based access control (RBAC): a role is a named set of permissions.
  * Permissions are checked on the server for every request; the frontend only uses them to hide what you can't do.
@@ -80,6 +82,60 @@ export const ROLES = {
     permissions: ['students:read', 'academics:read', 'grades:read', 'grades:write', 'attendance:take', 'report-cards:print'],
   },
 };
+
+/**
+ * OHADA accounting module (EDITION=ohada / ACCOUNTING_ENABLED=true): its permissions and two extra roles.
+ * Segregation of duties: the bursar and the accountant prepare, the accountant posts, the principal approves
+ * purchases, payroll and the budget, the auditor only reads. Off, none of this exists.
+ */
+export const ACCOUNTING_PERMISSIONS = {
+  'accounting:read': 'View the books: journals, general ledger, trial balance, financial statements',
+  'accounting:write': 'Prepare journal entries (drafts) and manage the chart of accounts',
+  'accounting:post': 'Post (validate) and reverse journal entries',
+  'accounting:close': 'Lock periods and close fiscal years',
+  'accounting:settings': 'Change the accounting settings and the account mapping',
+  'receivables:write': 'Bill extra fees, grant discounts and scholarships, record receipts, send dunning letters',
+  'cash:operate': 'Open and close a cash register session (brouillard de caisse)',
+  'treasury:write': 'Manage bank and Mobile Money accounts, reconciliations and internal transfers',
+  'purchases:write': 'Manage suppliers, purchase orders, supplier invoices and their payment',
+  'purchases:approve': 'Approve or reject purchase orders and supplier invoices',
+  'payroll:read': 'View employees, payslips and payroll',
+  'payroll:write': 'Manage employees and prepare payroll',
+  'payroll:validate': 'Validate and pay the payroll',
+  'assets:write': 'Manage the fixed-asset register and depreciation',
+  'budget:write': 'Prepare budgets',
+  'budget:approve': 'Approve budgets',
+  'taxes:write': 'Prepare tax declarations (VAT, withholding, patente) and record their payment',
+  'audit:read': 'View the audit trail and export the books for the auditor',
+};
+
+const ACCOUNTING_EXTRA = {
+  principal: ['accounting:read', 'purchases:approve', 'payroll:read', 'payroll:validate', 'budget:approve', 'audit:read'],
+  bursar: ['accounting:read', 'accounting:write', 'receivables:write', 'cash:operate', 'treasury:write', 'purchases:write',
+    'assets:write', 'budget:write'],
+  cashier: ['cash:operate'],
+};
+
+const ACCOUNTING_ROLES = {
+  accountant: {
+    label: 'Accountant',
+    description: 'Keeps the OHADA books: posts and reverses entries, closes periods, payroll, assets, taxes, reconciliations and statements.',
+    permissions: ['students:read', 'academics:read', 'registrations:read', 'finance:read', 'items:read', 'sales:read',
+      'expenses:read', 'reports:read', ...Object.keys(ACCOUNTING_PERMISSIONS).filter((p) => !['purchases:approve', 'payroll:validate', 'budget:approve'].includes(p))],
+  },
+  auditor: {
+    label: 'Auditor',
+    description: 'External auditor or chartered accountant: reads the books, the audit trail and exports them. Changes nothing.',
+    permissions: ['students:read', 'academics:read', 'registrations:read', 'finance:read', 'items:read', 'sales:read',
+      'expenses:read', 'reports:read', 'accounting:read', 'payroll:read', 'audit:read'],
+  },
+};
+
+if (isEnabled('accounting')) {
+  Object.assign(PERMISSIONS, ACCOUNTING_PERMISSIONS);
+  for (const [role, perms] of Object.entries(ACCOUNTING_EXTRA)) ROLES[role].permissions.push(...perms);
+  Object.assign(ROLES, ACCOUNTING_ROLES);
+}
 
 /** Roles linked to a teacher record: their rights are narrowed to their own courses / class. */
 export const TEACHING_ROLES = ['teacher', 'homeroom'];

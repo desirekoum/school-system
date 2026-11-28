@@ -1,6 +1,7 @@
 import { pool, query, valuesList } from '../../db/pool.js';
 import { HttpError } from '../../middleware/errors.js';
 import { monthSeries } from '../../db/series.js';
+import { emit } from '../../events/bus.js';
 
 export const METHODS = ['cash', 'mobile_money', 'bank_transfer', 'cheque'];
 export const MAX_INSTALMENTS = 6;
@@ -46,6 +47,8 @@ export async function syncStatus(client, registrationId) {
   if (!b) return;
   await client.query("UPDATE registrations SET status = $2 WHERE id = $1 AND status <> 'cancelled'",
     [registrationId, b.confirmable ? 'confirmed' : 'pending']);
+  // Every change to a registration's fee or plan ends here: the accounting module (if on) bills it
+  await emit(client, 'registration.changed', { id: registrationId });
 }
 
 // ---------- Payments ----------
@@ -68,6 +71,7 @@ export async function recordPayment(client, { registration_id, amount, method = 
     VALUES ($1, $2, $3, $4, COALESCE($5::date, current_date), $6, $7) RETURNING *`,
     [registration_id, amount, method, reference || null, paid_at || null, received_by || null, notes || null]);
   await syncStatus(client, registration_id);
+  await emit(client, 'payment.changed', { id: payment.id });
   return payment;
 }
 
@@ -81,6 +85,7 @@ export async function voidPayment(id, reason) {
     const { rows: [voided] } = await client.query(
       'UPDATE payments SET voided_at = now(), void_reason = $2 WHERE id = $1 RETURNING *', [id, reason.trim()]);
     await syncStatus(client, p.registration_id);
+    await emit(client, 'payment.changed', { id: p.id });
     return voided;
   });
 }

@@ -60,6 +60,9 @@ const ACCESS = [
   ['POST', /^\/expenses\/\d+\/void$/, 'expenses:void'],
 ];
 
+/** Optional modules add the rules of their routes at start-up (see modules/accounting/access.js) */
+export const addAccessRules = (rules) => ACCESS.push(...rules);
+
 const READS = ['GET', 'HEAD'];
 const methodMatches = (rule, method) =>
   rule === '*' || rule === method || (rule === 'GET' && method === 'HEAD') || (rule === 'WRITE' && !READS.includes(method));

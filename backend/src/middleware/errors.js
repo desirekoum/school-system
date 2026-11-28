@@ -8,6 +8,8 @@ const PG_ERRORS = { '23502': [400, 'Required value missing'], '23505': [409, 'Al
 
 export function errorHandler(err, req, res, _next) {
   if (err.status) return res.status(err.status).json({ error: err.message });
+  // A rule raised by our own triggers (posted accounting entries are immutable): its message is meant for the user
+  if (err.code === 'P0001') return res.status(409).json({ error: err.message });
   const pgErr = PG_ERRORS[err.code];
   // Key-conflict details name the duplicate key; other details echo the whole row (may hold salary, bank data)
   if (pgErr) return res.status(pgErr[0]).json({

@@ -3,6 +3,7 @@ import { query } from '../../db/pool.js';
 import { HttpError } from '../../middleware/errors.js';
 import { paginatedList } from '../../db/paginate.js';
 import { tx, syncStatus } from '../finances/finances.service.js';
+import { emit } from '../../events/bus.js';
 import { getGradebook, saveGradebook, classResults, classReportCards } from '../grades/grades.service.js';
 import { isTeaching } from '../auth/roles.js';
 import { promotionPreview, applyPromotion } from '../promotion/promotion.service.js';
@@ -18,7 +19,12 @@ async function applyFeeToUnpaid(cls) {
       AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.registration_id = r.id AND p.voided_at IS NULL)
       AND NOT EXISTS (SELECT 1 FROM instalment_plans ip WHERE ip.registration_id = r.id)
     RETURNING r.id`, [cls.id, cls.tuition_fee]);
-  await tx(async (client) => { for (const r of rows) await syncStatus(client, r.id); });
+  await tx(async (client) => {
+    for (const r of rows) {
+      await emit(client, 'registration.fee_reset', { id: r.id }); // accounting: scholarships still apply
+      await syncStatus(client, r.id);
+    }
+  });
 }
 
 const router = crudRouter({
