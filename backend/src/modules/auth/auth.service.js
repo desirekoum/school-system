@@ -1,3 +1,4 @@
+import { features } from '../../config/editions.js';
 import QRCode from 'qrcode';
 import { query, pool } from '../../db/pool.js';
 import { HttpError } from '../../middleware/errors.js';
@@ -39,6 +40,8 @@ export const publicUser = (u) => ({
   id: u.id, username: u.username, full_name: u.full_name, email: u.email, phone: u.phone,
   role: u.role, role_label: ROLES[u.role]?.label, teacher_id: u.teacher_id, mfa_method: u.mfa_method,
   must_change_password: u.must_change_password, permissions: permissionsOf(u.role),
+  // Optional modules switched on in .env: the Vue app shows their menus and pages only when on
+  features,
 });
 
 const invalid = () => new HttpError(401, 'Invalid username or password');

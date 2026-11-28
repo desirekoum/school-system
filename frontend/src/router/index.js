@@ -32,6 +32,25 @@ const routes = [
   { path: '/attendance/:slotId/:date', component: () => import('../views/AttendanceSheetView.vue'), props: true, meta: { perm: ATTENDANCE } },
   { path: '/courses', component: () => import('../views/CoursesView.vue'), meta: { perm: 'academics:read' } },
   { path: '/users', component: () => import('../views/UsersView.vue'), meta: { perm: 'users:manage' } },
+  // OHADA accounting module: only when the backend has it on (meta.feature); /accounting/* answers 404 otherwise
+  ...[
+    ['', 'AccountingDashboardView', ['accounting:read', 'audit:read']],
+    ['/entries', 'AccountingEntriesView', ['accounting:read', 'audit:read']],
+    ['/ledger', 'AccountingLedgerView', ['accounting:read', 'audit:read']],
+    ['/accounts', 'ChartOfAccountsView', ['accounting:read', 'audit:read']],
+    ['/receivables', 'ReceivablesView', ['accounting:read', 'receivables:write', 'cash:operate']],
+    ['/treasury', 'TreasuryView', ['accounting:read', 'treasury:write', 'cash:operate']],
+    ['/purchases', 'PurchasesView', ['accounting:read', 'purchases:write', 'purchases:approve']],
+    ['/payroll', 'PayrollView', 'payroll:read'],
+    ['/payroll/payslips/:id', 'PayslipView', 'payroll:read'],
+    ['/assets', 'AssetsView', ['accounting:read', 'assets:write']],
+    ['/budgets', 'BudgetView', ['accounting:read', 'budget:write', 'budget:approve']],
+    ['/statements', 'StatementsView', ['accounting:read', 'audit:read']],
+    ['/taxes', 'TaxesView', ['accounting:read', 'taxes:write']],
+    ['/settings', 'AccountingSettingsView', ['accounting:read', 'audit:read']],
+  ].map(([path, view, perm]) => ({
+    path: `/accounting${path}`, component: () => import(`../views/accounting/${view}.vue`), props: path.includes(':'), meta: { perm, feature: 'accounting' },
+  })),
   { path: '/forbidden', component: () => import('../views/ForbiddenView.vue') },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ];
@@ -43,11 +62,12 @@ const router = createRouter({ history: createWebHistory(), routes });
 
 // Navigation guard: signed in? password changed? allowed by the role?
 router.beforeEach(async (to) => {
-  const { user, fetchMe, can } = useAuth();
+  const { user, fetchMe, can, hasFeature } = useAuth();
   await fetchMe();
   if (to.meta.public) return user.value ? safeNext(to.query.next) : true;
   if (!user.value) return { path: '/login', query: to.fullPath !== '/' ? { next: to.fullPath } : {} };
   if (user.value.must_change_password && to.path !== '/change-password') return '/change-password';
+  if (to.meta.feature && !hasFeature(to.meta.feature)) return '/';
   if (to.meta.perm && !can(to.meta.perm)) return { path: '/forbidden', query: { from: to.fullPath } };
   return true;
 });

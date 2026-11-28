@@ -2,6 +2,7 @@ import 'dotenv/config';
 import fs from 'node:fs';
 import https from 'node:https';
 import { app } from './app.js';
+import { startAccounting } from './modules/accounting/index.js';
 
 const port = process.env.PORT ?? 3000;
 const host = process.env.HOST;   // 127.0.0.1 behind a reverse proxy: not reachable from outside
@@ -23,3 +24,6 @@ if (TLS_CERT_FILE && TLS_KEY_FILE) {
 } else {
   app.listen(port, host, () => console.log(`API listening on http://localhost:${port} (put it behind HTTPS)`));
 }
+
+// Optional modules start after the server listens (their routes answer 503 until they are ready)
+startAccounting().catch((e) => console.error('[accounting] start failed', e));

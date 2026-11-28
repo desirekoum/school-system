@@ -18,6 +18,8 @@ export function useAuth() {
   const setUser = (u) => { user.value = u; loading = Promise.resolve(u); };
   // An array means "any of these" (e.g. attendance: teachers take it, the office reads it)
   const can = (perm) => [].concat(perm).some((p) => !!user.value?.permissions.includes(p));
+  // Optional modules switched on in the backend .env (e.g. EDITION=ohada → features.accounting)
+  const hasFeature = (f) => !!user.value?.features?.[f];
   // Teacher accounts (teacher, homeroom teacher) only act on their own courses / class
   const isTeaching = computed(() => ['teacher', 'homeroom'].includes(user.value?.role));
   // Printing a class's report cards: principal and office for any class, a homeroom teacher for their own class
@@ -26,5 +28,5 @@ export function useAuth() {
   async function logout() {
     try { await authApi.logout(); } finally { setUser(null); }
   }
-  return { user, signedIn: computed(() => !!user.value), fetchMe, setUser, can, isTeaching, canPrintCards, logout };
+  return { user, signedIn: computed(() => !!user.value), fetchMe, setUser, can, hasFeature, isTeaching, canPrintCards, logout };
 }

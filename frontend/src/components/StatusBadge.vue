@@ -12,6 +12,9 @@ const TONES = {
   unpaid: 'danger', overdue: 'danger', rejected: 'danger', voided: 'neutral', upcoming: 'neutral',
   // attendance
   present: 'success', absent: 'danger', late: 'warning', excused: 'info', open: 'info', taken: 'success', missed: 'danger', closed: 'neutral',
+  // accounting
+  draft: 'warning', posted: 'success', validated: 'info', declared: 'info', nil: 'neutral', to_declare: 'warning', issued: 'info',
+  ok: 'success', warning: 'warning', over: 'danger', below: 'warning', disposed: 'neutral', received: 'success', matched: 'success', unmatched: 'warning',
   // booleans (e.g. item on sale / withdrawn)
   true: 'success', false: 'neutral',
 };

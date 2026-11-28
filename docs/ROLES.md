@@ -15,6 +15,23 @@ The five other roles cover the school's main jobs:
 | **Teacher** (`teacher`) | Teaching staff | Read students, classes, timetables and results; enter grades and **take attendance only for their own courses** (attendance only while the class happens); attendance reports of the classes they teach | Anything financial, registrations, staff data |
 | **Homeroom teacher** (`homeroom`) | Teacher in charge of a class (professeur principal) | Everything a teacher does, plus **printing the report cards of their own class** (the class whose homeroom teacher is their teacher record) | Print other classes' report cards, anything a teacher can't do |
 
+### OHADA accounting roles (only when the module is on)
+
+With `ACCOUNTING_ENABLED=true` (or `EDITION=ohada`) two roles are added and the existing ones get accounting rights.
+Off, none of these roles or permissions exist.
+
+| Role | Accounting rights |
+|---|---|
+| **Accountant** (`accountant`, comptable) | Everything in the books: entries (prepare, post, reverse), periods and year-end close, settings, receivables, cash, treasury, purchases, payroll (prepare), assets, budget (prepare), taxes, audit trail. **Not** the three approvals below |
+| **Auditor** (`auditor`, commissaire aux comptes) | Read only: books, statements, payroll, audit trail, FEC / DSF exports |
+| **Principal** | Reads the books; **approves** purchase orders and supplier invoices, **validates and pays** payroll, **approves** budgets |
+| **Bursar** | Prepares entries, receivables, cash sessions, treasury, purchases, assets and budgets. No payroll access |
+| **Cashier** | Issues receipts and opens / closes their cash session (billetage) |
+
+Segregation of duties is enforced by the API: whoever requested a purchase cannot approve it; with the
+`accounting.four_eyes` setting, whoever prepared an entry or a payroll cannot post or validate it. Posted entries are
+immutable (database triggers), numbered per journal and chained by SHA-256 (Settings → Audit trail → Verify the chain).
+
 The full permission matrix is in the app (Users & roles → Roles & permissions) and in
 `backend/src/modules/auth/roles.js`. Roles live in code, not in the database, so every change is reviewed.
 

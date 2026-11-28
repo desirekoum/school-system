@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { query } from '../../db/pool.js';
 import { HttpError } from '../../middleware/errors.js';
 import { register, setStatus } from './registrations.service.js';
+import { tx } from '../finances/finances.service.js';
+import { emit } from '../../events/bus.js';
 import { paginatedList, buildWhere } from '../../db/paginate.js';
 import { can } from '../auth/roles.js';
 
@@ -55,7 +57,11 @@ router.delete('/:id', async (req, res) => {
   // Payments are financial records: a paid registration is cancelled, never deleted
   const { rowCount: paid } = await query('SELECT 1 FROM payments WHERE registration_id = $1 LIMIT 1', [req.params.id]);
   if (paid) throw new HttpError(409, 'This registration has payments: cancel it instead of deleting it');
-  const { rowCount } = await query('DELETE FROM registrations WHERE id = $1', [req.params.id]);
+  const rowCount = await tx(async (client) => {
+    const { rowCount: n } = await client.query('DELETE FROM registrations WHERE id = $1', [req.params.id]);
+    if (n) await emit(client, 'registration.changed', { id: Number(req.params.id) });
+    return n;
+  });
   if (!rowCount) throw new HttpError(404, 'Not found');
   res.status(204).end();
 });

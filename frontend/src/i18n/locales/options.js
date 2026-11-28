@@ -28,7 +28,7 @@ export default {
       true: 'Yes', false: 'No',
     },
     role: {
-      admin: 'System administrator', principal: 'Principal', registrar: 'Registrar', bursar: 'Bursar', cashier: 'Cashier', teacher: 'Teacher', homeroom: 'Homeroom teacher',
+      admin: 'System administrator', principal: 'Principal', registrar: 'Registrar', bursar: 'Bursar', cashier: 'Cashier', teacher: 'Teacher', homeroom: 'Homeroom teacher', accountant: 'Accountant', auditor: 'Auditor',
     },
     roleDescription: {
       admin: 'Super user: every permission, manages user accounts and roles.',
@@ -38,6 +38,8 @@ export default {
       cashier: 'Front desk: takes tuition payments and sells items. Cannot void or see reports.',
       teacher: 'Enters grades and takes attendance for the courses they teach; reads classes, results and their attendance reports.',
       homeroom: 'A teacher in charge of a class: everything a teacher does, plus printing the report cards of the class they are homeroom teacher of.',
+      accountant: 'Keeps the OHADA books: entries, receivables, treasury, purchases, payroll, assets, taxes and statements. Approvals stay with the principal.',
+      auditor: 'External auditor or chartered accountant: reads the books and the audit trail and exports them. Changes nothing.',
     },
     permission: {
       'students:read': 'View students and guardians', 'students:write': 'Create and edit students and guardians',
@@ -55,6 +57,15 @@ export default {
       'promotions:manage': 'Promote a class at the end of the year (register its students for the next year)',
       'report-cards:print': 'Print the report cards of a whole class (homeroom teachers: only their own class)',
       'users:manage': 'Manage user accounts and roles',
+      'accounting:read': 'View the books (entries, ledgers, statements)', 'accounting:write': 'Prepare journal entries and manage the chart of accounts',
+      'accounting:post': 'Post (validate) journal entries and reverse them', 'accounting:close': 'Lock periods and close fiscal years',
+      'accounting:settings': 'Change the accounting settings and the account mapping',
+      'receivables:write': 'Bill extra fees, grant discounts and scholarships, record receipts, send dunning letters',
+      'cash:operate': 'Open and close a cash register session', 'treasury:write': 'Manage bank and Mobile Money accounts, reconciliations and transfers',
+      'purchases:write': 'Manage suppliers, purchase orders and supplier invoices', 'purchases:approve': 'Approve or reject purchase orders and supplier invoices',
+      'payroll:read': 'View employees, payslips and payroll', 'payroll:write': 'Manage employees and prepare the payroll', 'payroll:validate': 'Validate and pay the payroll',
+      'assets:write': 'Manage the fixed-asset register and depreciation', 'budget:write': 'Prepare budgets', 'budget:approve': 'Approve budgets',
+      'taxes:write': 'Prepare tax and social declarations and record their payment', 'audit:read': 'View the audit trail and export the books',
     },
   },
   fr: {
@@ -84,7 +95,7 @@ export default {
       true: 'Oui', false: 'Non',
     },
     role: {
-      admin: 'Administrateur système', principal: 'Directeur', registrar: 'Secrétaire', bursar: 'Économe', cashier: 'Caissier', teacher: 'Enseignant', homeroom: 'Professeur principal',
+      admin: 'Administrateur système', principal: 'Directeur', registrar: 'Secrétaire', bursar: 'Économe', cashier: 'Caissier', teacher: 'Enseignant', homeroom: 'Professeur principal', accountant: 'Comptable', auditor: 'Auditeur / expert-comptable',
     },
     roleDescription: {
       admin: 'Super utilisateur : toutes les permissions, gère les comptes et les rôles.',
@@ -94,6 +105,8 @@ export default {
       cashier: 'Accueil : encaisse la scolarité et vend les articles. Ne peut ni annuler ni voir les rapports.',
       teacher: 'Saisit les notes et fait l’appel pour ses matières ; consulte les classes, les résultats et ses rapports de présence.',
       homeroom: 'Enseignant responsable d’une classe : tout ce que fait un enseignant, plus l’impression des bulletins de la classe dont il est professeur principal.',
+      accountant: 'Tient la comptabilité OHADA : écritures, créances, trésorerie, achats, paie, immobilisations, impôts et états financiers. Les validations restent au directeur.',
+      auditor: 'Commissaire aux comptes ou expert-comptable : consulte les livres et la piste d’audit et les exporte. Ne modifie rien.',
     },
     permission: {
       'students:read': 'Voir les élèves et les tuteurs', 'students:write': 'Créer et modifier les élèves et les tuteurs',
@@ -111,6 +124,15 @@ export default {
       'promotions:manage': 'Faire passer une classe en fin d’année (inscrire ses élèves pour l’année suivante)',
       'report-cards:print': 'Imprimer les bulletins d’une classe entière (professeur principal : uniquement sa classe)',
       'users:manage': 'Gérer les comptes utilisateurs et les rôles',
+      'accounting:read': 'Consulter la comptabilité (écritures, grands livres, états)', 'accounting:write': 'Saisir des écritures et gérer le plan comptable',
+      'accounting:post': 'Valider les écritures et les contre-passer', 'accounting:close': 'Verrouiller les périodes et clôturer les exercices',
+      'accounting:settings': 'Modifier les paramètres comptables et le paramétrage des comptes',
+      'receivables:write': 'Facturer des frais, accorder remises et bourses, encaisser, envoyer les relances',
+      'cash:operate': 'Ouvrir et fermer une session de caisse', 'treasury:write': 'Gérer banques et Mobile Money, rapprochements et virements internes',
+      'purchases:write': 'Gérer fournisseurs, bons de commande et factures fournisseurs', 'purchases:approve': 'Approuver ou rejeter bons de commande et factures fournisseurs',
+      'payroll:read': 'Consulter le personnel, les bulletins et la paie', 'payroll:write': 'Gérer le personnel et préparer la paie', 'payroll:validate': 'Valider et payer la paie',
+      'assets:write': 'Gérer le registre des immobilisations et les amortissements', 'budget:write': 'Préparer les budgets', 'budget:approve': 'Approuver les budgets',
+      'taxes:write': 'Préparer les déclarations fiscales et sociales et enregistrer leur paiement', 'audit:read': 'Consulter la piste d’audit et exporter les livres',
     },
   },
 };
