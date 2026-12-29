@@ -58,6 +58,20 @@ const visibleNav = computed(() => nav
   .map((g) => ({ ...g, items: g.items.filter((i) => !i.perm || can(i.perm)) }))
   .filter((g) => g.items.length));
 
+// Collapsible groups (all but "overview"): the collapsed ones are kept in localStorage,
+// and the group holding the current page is always opened on navigation
+const COLLAPSED_KEY = 'schooldoc.nav.collapsed';
+const collapsed = ref(new Set(JSON.parse(localStorage.getItem(COLLAPSED_KEY) || '[]')));
+const isCollapsible = (g) => g.group !== 'overview';
+const isOpen = (g) => !isCollapsible(g) || !collapsed.value.has(g.group);
+function setCollapsed(group, value) {
+  const next = new Set(collapsed.value);
+  value ? next.add(group) : next.delete(group);
+  collapsed.value = next; // new Set so the ref change triggers reactivity
+  localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...next]));
+}
+const toggleGroup = (g) => setCollapsed(g.group, isOpen(g));
+
 // Academic year shown in the top bar: the one marked current in the database,
 // else guessed from the date (the school year starts in September, month index 8)
 const now = new Date();
@@ -72,6 +86,10 @@ watch(user, async (u) => {
 const open = ref(false);
 const route = useRoute();
 watch(() => route.fullPath, () => (open.value = false));
+watch([() => route.path, visibleNav], () => {
+  const current = visibleNav.value.find((g) => g.items.some((i) => (i.exact ? route.path === i.to : route.path.startsWith(i.to))));
+  if (current && collapsed.value.has(current.group)) setCollapsed(current.group, false);
+}, { immediate: true });
 // Sign-in and change-password pages are shown without the sidebar
 const bare = computed(() => route.meta.public || route.meta.bare);
 </script>
@@ -85,14 +103,23 @@ const bare = computed(() => route.meta.public || route.meta.bare);
         <span>School<b>Doc</b></span>
       </RouterLink>
       <nav>
-        <div v-for="g in visibleNav" :key="g.group" class="nav-group">
-          <p class="nav-title">{{ t(`nav.${g.group}`) }}</p>
-          <!-- exact match for "/" and "/finances", so they aren't highlighted on their sub-pages -->
-          <RouterLink v-for="i in g.items" :key="i.to" :to="i.to" class="nav-link"
-                      :exact-active-class="i.exact ? 'active' : ''"
-                      :active-class="i.exact ? '' : 'active'">
-            <AppIcon :name="i.icon" />{{ t(`nav.${i.label}`) }}
-          </RouterLink>
+        <div v-for="g in visibleNav" :key="g.group" class="nav-group" :class="{ collapsed: !isOpen(g) }">
+          <button v-if="isCollapsible(g)" type="button" class="nav-title nav-toggle"
+                  :aria-expanded="isOpen(g)" :aria-controls="`nav-${g.group}`" @click="toggleGroup(g)">
+            <span>{{ t(`nav.${g.group}`) }}</span><AppIcon name="chevronDown" size="14" class="nav-chevron" />
+          </button>
+          <p v-else class="nav-title">{{ t(`nav.${g.group}`) }}</p>
+          <!-- grid-rows 0fr/1fr animates the height without measuring it -->
+          <div :id="`nav-${g.group}`" class="nav-items">
+            <div class="nav-items-inner">
+              <!-- exact match for "/" and "/finances", so they aren't highlighted on their sub-pages -->
+              <RouterLink v-for="i in g.items" :key="i.to" :to="i.to" class="nav-link"
+                          :exact-active-class="i.exact ? 'active' : ''"
+                          :active-class="i.exact ? '' : 'active'">
+                <AppIcon :name="i.icon" />{{ t(`nav.${i.label}`) }}
+              </RouterLink>
+            </div>
+          </div>
         </div>
       </nav>
     </aside>
