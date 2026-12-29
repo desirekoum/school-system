@@ -3,7 +3,8 @@ import { ref, onMounted } from 'vue';
 import AppIcon from '../components/AppIcon.vue';
 import { salesApi } from '../api/http';
 import { money, methodLabel } from '../config/finance';
-import logo from '../assets/logo.png';
+import SchoolBrand from '../components/SchoolBrand.vue';
+import PoweredBy from '../components/PoweredBy.vue';
 import { t, fmtDate } from '../i18n';
 
 /** Printable sales receipt. */
@@ -32,7 +33,7 @@ const print = () => window.print();
 
       <article class="card receipt">
         <header class="receipt-head">
-          <div class="brand"><img :src="logo" alt="" /><span>School<b>Doc</b></span></div>
+          <SchoolBrand />
           <div class="right">
             <p class="receipt-title">{{ t('receipts.salesReceipt') }}</p>
             <p class="mono strong">{{ s.receipt_number }}</p>
@@ -65,6 +66,7 @@ const print = () => window.print();
           <div><span class="muted small">{{ t('finance.receivedBy') }}</span><p>{{ s.received_by ?? '—' }}</p></div>
           <div class="signature"><span class="muted small">{{ t('receipts.signature') }}</span></div>
         </footer>
+        <PoweredBy />
       </article>
     </template>
     <div v-else class="card empty">{{ t('common.loading') }}</div>

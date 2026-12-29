@@ -5,7 +5,8 @@ import { accountingApi } from '../../api/http';
 import { money } from '../../config/finance';
 import { num, dc } from '../../config/accounting';
 import { t, fmtDate } from '../../i18n';
-import logo from '../../assets/logo.png';
+import SchoolBrand from '../../components/SchoolBrand.vue';
+import PoweredBy from '../../components/PoweredBy.vue';
 
 /** Bulletin de paie, printable on one A4 page */
 const props = defineProps({ id: String });
@@ -27,7 +28,7 @@ const monthName = (period) => new Date(`${period}-01T00:00:00Z`).toLocaleDateStr
     <div v-if="error" class="alert"><AppIcon name="alert" />{{ error }}</div>
     <article v-if="p" class="card receipt payslip">
       <header class="receipt-head">
-        <div class="brand"><img :src="logo" alt="" /><div><b>{{ p.school.name }}</b><p class="muted small">{{ p.school.address }} {{ p.school.city }}<br />NIU {{ p.school.niu || '—' }} · RCCM {{ p.school.rccm || '—' }}</p></div></div>
+        <SchoolBrand><p class="muted small">{{ p.school.address }} {{ p.school.city }}<br />NIU {{ p.school.niu || '—' }} · RCCM {{ p.school.rccm || '—' }}</p></SchoolBrand>
         <div class="right"><p class="receipt-title">{{ t('accounting.payslip.title') }}</p><p class="muted">{{ monthName(p.period) }}</p></div>
       </header>
       <div class="money-grid">
@@ -60,6 +61,7 @@ const monthName = (period) => new Date(`${period}-01T00:00:00Z`).toLocaleDateStr
         <p class="muted small">{{ t('accounting.payslip.paidBy', { method: t(`options.method.${p.payment_method}`), account: p.bank_account || '—' }) }}<br />{{ t('accounting.payslip.keep') }}</p>
         <div><p class="muted small">{{ t('accounting.payslip.employerSignature') }}</p><div class="signature" /></div>
       </div>
+      <PoweredBy />
     </article>
   </section>
 </template>

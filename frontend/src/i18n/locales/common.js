@@ -11,6 +11,7 @@ export default {
     language: 'Language', academicYear: 'Academic year', today: 'Today', min: 'min', remove: 'Remove', open: 'Open',
     previousDay: 'Previous day', nextDay: 'Next day', week: 'Week', reason: 'Reason', method: 'Method', reference: 'Reference',
     optional: 'optional', required: 'required', description: 'Description', category: 'Category', quantity: 'Quantity', price: 'Price',
+    poweredBy: 'Powered by School-Doc',
     footer: '© {year} Bytes-Corp. All rights reserved.',
   },
   fr: {
@@ -24,6 +25,7 @@ export default {
     language: 'Langue', academicYear: 'Année scolaire', today: "Aujourd'hui", min: 'min', remove: 'Retirer', open: 'Ouvrir',
     previousDay: 'Jour précédent', nextDay: 'Jour suivant', week: 'Semaine', reason: 'Motif', method: 'Mode', reference: 'Référence',
     optional: 'facultatif', required: 'obligatoire', description: 'Description', category: 'Catégorie', quantity: 'Quantité', price: 'Prix',
+    poweredBy: 'Propulsé par School-Doc',
     footer: '© {year} Bytes-Corp. Tous droits réservés.',
   },
 };

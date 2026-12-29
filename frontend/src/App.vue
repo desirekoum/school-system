@@ -3,10 +3,13 @@ import { ref, computed, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import AppIcon from './components/AppIcon.vue';
 import UserMenu from './components/UserMenu.vue';
+import SchoolBrand from './components/SchoolBrand.vue';
+import PoweredBy from './components/PoweredBy.vue';
 import LanguageSwitch from './components/LanguageSwitch.vue';
 import { t } from './i18n';
 import logo from './assets/logo.png';
 import { useAuth } from './composables/useAuth';
+import { useSchool } from './composables/useSchool';
 import { academicYearsApi } from './api/http';
 
 const nav = [
@@ -68,6 +71,10 @@ watch(user, async (u) => {
   try { academicYear.value = (await academicYearsApi.current())?.name ?? academicYear.value; } catch { /* keep the guess */ }
 }, { immediate: true });
 
+// School name and logo of the reports, loaded once signed in (without them, reports show SchoolDoc's brand)
+const { loadSchool } = useSchool();
+watch(() => user.value?.id, (id) => id && loadSchool().catch(() => {}), { immediate: true });
+
 // Mobile: sidebar is an off-canvas drawer, closed on every navigation
 const open = ref(false);
 const route = useRoute();
@@ -78,7 +85,7 @@ const bare = computed(() => route.meta.public || route.meta.bare);
 
 <template>
   <RouterView v-if="bare" />
-  <div v-else class="layout" :class="{ 'nav-open': open }">
+  <div v-else class="layout" :class="{ 'nav-open': open, 'paged-foot': !route.meta.ownHeader }">
     <aside class="sidebar">
       <RouterLink to="/" class="brand">
         <img :src="logo" :alt="t('nav.logoAlt')" />
@@ -114,10 +121,16 @@ const bare = computed(() => route.meta.public || route.meta.bare);
         </div>
       </header>
       <main class="content">
+        <!-- Print only. Receipts, payslips and report cards (meta.ownHeader) carry their own header and footer -->
+        <div v-if="!route.meta.ownHeader" class="print-only letterhead"><SchoolBrand /></div>
         <RouterView v-slot="{ Component }">
           <Transition name="fade" mode="out-in"><component :is="Component" :key="route.fullPath" /></Transition>
         </RouterView>
       </main>
+      <template v-if="!route.meta.ownHeader">
+        <div class="print-foot-space" aria-hidden="true"><div /></div>
+        <PoweredBy class="print-only print-foot" />
+      </template>
       <footer class="app-footer">{{ t('common.footer', { year: now.getFullYear() }) }}</footer>
     </div>
   </div>

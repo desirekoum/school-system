@@ -34,6 +34,10 @@ const ACCESS = [
   ['GET', /^\/(classes|courses|academic-years)(\/|$)/, 'academics:read'],
   ['WRITE', /^\/(classes|courses|academic-years)(\/|$)/, 'academics:write'],
 
+  // School name and logo: on every printed report, so every role reads them
+  ['GET', /^\/school$/, SIGNED_IN],
+  ['WRITE', /^\/school$/, 'academics:write'],
+
   ['GET', /^\/timetable(\/|$)/, 'academics:read'],
   ['WRITE', /^\/timetable(\/|$)/, 'academics:write'],
   // Several permissions = any of them; the attendance service then narrows a teacher to their own classes

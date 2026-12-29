@@ -174,6 +174,7 @@ Every endpoint except `/api/health` and `/api/auth/*` needs a session cookie and
 | `/api/students/:id/guardians` | `GET`, `POST {guardian_id \| new guardian fields, relation, is_primary}`, `DELETE /:guardianId` |
 | `/api/registrations` | `GET /`, `POST {student_id, class_id}`, `PATCH /:id/status {status}`, `DELETE /:id` |
 | `/api/academic-years` | `GET /`, `GET /current`, `GET /:id`, `POST /`, `PUT /:id`, `POST /:id/current`, `DELETE /:id` |
+| `/api/school` | `GET` (any signed-in user), `PUT {name, logo?}` (`academics:write`): name and logo printed on the reports. `logo` = PNG/JPEG data URL (500 KB at most), `null` removes it, absent keeps it |
 | `/api/academic-years/trimesters/:id`, `/exams/:id` | `PUT {start_date, end_date}`, `PUT {exam_date}` |
 | `/api/classes/:id/gradebook` | `GET ?exam_id&course_id`, `PUT {exam_id, course_id, grades: [{student_id, score, comment}]}` (null score deletes) |
 | `/api/classes/:id/results` | `GET ?trimester=1\|2\|3` (omit for the full year) |

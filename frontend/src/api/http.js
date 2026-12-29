@@ -74,6 +74,11 @@ export const academicYearsApi = {
   updateExam: (id, data) => http.put(`/academic-years/exams/${id}`, data).then((r) => r.data),
 };
 
+export const schoolApi = {
+  get: () => http.get('/school').then((r) => r.data),
+  save: (data) => http.put('/school', data).then((r) => r.data),
+};
+
 export const financesApi = {
   accounts: (params) => http.get('/finances/accounts', { params }).then((r) => r.data),
   account: (id) => http.get(`/finances/accounts/${id}`).then((r) => r.data),

@@ -5,6 +5,8 @@ import SlideOver from '../../components/SlideOver.vue';
 import StatusBadge from '../../components/StatusBadge.vue';
 import AppIcon from '../../components/AppIcon.vue';
 import StudentPicker from '../../components/StudentPicker.vue';
+import SchoolBrand from '../../components/SchoolBrand.vue';
+import PoweredBy from '../../components/PoweredBy.vue';
 import ExportMenu from '../../components/ExportMenu.vue';
 import { accountingApi, registrationsApi, classesApi } from '../../api/http';
 import { money, METHODS, today } from '../../config/finance';
@@ -252,17 +254,18 @@ onMounted(async () => { classes.value = await classesApi.list(); if (!fees.data.
     </div>
 
     <!-- Dunning letters, printed one per page -->
-    <SlideOver v-if="letters" :title="t('accounting.recv.lettersTitle', { n: letters.letters.length })" @close="letters = null">
+    <SlideOver v-if="letters" own-header :title="t('accounting.recv.lettersTitle', { n: letters.letters.length })" @close="letters = null">
       <button class="btn primary no-print" @click="printLetters"><AppIcon name="printer" />{{ t('common.print') }}</button>
       <div class="letters">
         <article v-for="l in letters.letters" :key="l.student_id" class="letter">
-          <header><b>{{ letters.school.name }}</b><br />{{ letters.school.address }} {{ letters.school.city }}<span v-if="letters.school.niu"> · NIU {{ letters.school.niu }}</span></header>
+          <header><SchoolBrand><p class="muted small">{{ letters.school.address }} {{ letters.school.city }}<span v-if="letters.school.niu"> · NIU {{ letters.school.niu }}</span></p></SchoolBrand></header>
           <p class="right">{{ letters.school.city }}, {{ fmtDate(letters.date) }}</p>
           <p><b>{{ l.guardian }}</b><br />{{ l.guardian_address }}<br />{{ l.guardian_phone }}</p>
           <h3>{{ t(`accounting.recv.letterTitle.${l.level}`) }}</h3>
           <p>{{ t('accounting.recv.letterBody', { student: l.student, matricule: l.matricule, class: l.class_name, overdue: money(l.overdue), balance: money(l.balance), since: fmtDate(l.oldest_due) }) }}</p>
           <p>{{ t(`accounting.recv.letterAsk.${l.level}`) }}</p>
           <p class="signature-line">{{ t('accounting.recv.bursarSignature') }}</p>
+          <PoweredBy />
         </article>
       </div>
     </SlideOver>

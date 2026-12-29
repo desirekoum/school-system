@@ -711,3 +711,26 @@ a.kpi:hover { border-color: var(--blue-200); box-shadow: var(--shadow); transfor
 .card.padded { padding: 1.1rem 1.25rem; }
 .card.padded > h3 { margin: 0 0 .9rem; font-size: 1rem; }
 .slide-over.wide { width: min(900px, 100%); }
+
+/* ---------- School header and "Powered by" footer of the reports ---------- */
+.school-brand { padding: 0; }
+.school-brand img, .receipt-head .school-brand img { height: 48px; max-width: 120px; object-fit: contain; }
+.school-brand p { margin: 0; font-weight: 400; }
+.powered-by { display: flex; justify-content: center; align-items: center; gap: .3rem; margin: 1rem 0 0; font-size: 7pt; color: var(--muted); }
+.powered-by img { height: 10px; width: auto; }
+.print-only, .print-foot-space { display: none; }
+@media print {
+  .letterhead.print-only { display: block; padding-bottom: .6rem; margin-bottom: 1rem; border-bottom: 2px solid var(--primary); }
+  .powered-by.print-only { display: flex; }
+  /* Footer on every sheet: a fixed element repeats on each page, and the table footer group, which also
+     repeats, keeps that strip free so the footer never covers the content */
+  .layout.paged-foot { display: block; min-height: 0; }
+  .paged-foot .main { display: table; width: 100%; min-height: 0; }
+  .paged-foot .content { display: table-row-group; }
+  .paged-foot .print-foot-space { display: table-footer-group; break-inside: avoid; }
+  .paged-foot .print-foot-space > div { height: 8mm; }
+  /* A long table starts under the school header instead of jumping to page 2; rows stay whole */
+  .paged-foot .card:has(.table-wrap) { break-inside: auto; }
+  .paged-foot .table tr { break-inside: avoid; }
+  .paged-foot .print-foot { position: fixed; bottom: 0; left: 0; right: 0; margin: 0; }
+}

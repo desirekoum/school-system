@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue';
 import PageHeader from '../components/PageHeader.vue';
 import SlideOver from '../components/SlideOver.vue';
 import AppIcon from '../components/AppIcon.vue';
+import SchoolProfileCard from '../components/SchoolProfileCard.vue';
 import { academicYearsApi } from '../api/http';
 import { examLabel } from '../config/grading';
 import { useAuth } from '../composables/useAuth';
@@ -81,6 +82,8 @@ const saveExam = (e, value) => act(() => academicYearsApi.updateExam(e.id, { exa
     <PageHeader :title="t('years.title')" :subtitle="t('years.subtitle')">
       <button v-if="can('academics:write')" class="btn primary" @click="openNew"><AppIcon name="plus" />{{ t('years.new') }}</button>
     </PageHeader>
+
+    <SchoolProfileCard />
 
     <div v-if="error" class="alert"><AppIcon name="alert" />{{ error }}</div>
     <div v-if="loading && !years.length" class="card empty">{{ t('common.loading') }}</div>

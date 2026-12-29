@@ -4,6 +4,7 @@ import { useAuth } from '../composables/useAuth';
 const ATTENDANCE = ['attendance:take', 'attendance:read', 'attendance:manage'];
 
 // Lazy-loaded routes: each view is split into its own JS chunk.
+// meta.ownHeader: the page prints its own school header and footer, so App.vue doesn't add them.
 // meta.perm: permission needed to open the page (the API checks it again on every call).
 const routes = [
   { path: '/login', component: () => import('../views/LoginView.vue'), meta: { public: true } },
@@ -16,16 +17,16 @@ const routes = [
   { path: '/classes', component: () => import('../views/ClassesView.vue'), meta: { perm: 'academics:read' } },
   { path: '/classes/:id', component: () => import('../views/ClassDetailView.vue'), props: true, meta: { perm: 'academics:read' } },
   { path: '/classes/:id/promotion', component: () => import('../views/PromotionView.vue'), props: true, meta: { perm: 'promotions:manage' } },
-  { path: '/classes/:id/report-cards', component: () => import('../views/ClassReportCardsView.vue'), props: true, meta: { perm: 'report-cards:print' } },
+  { path: '/classes/:id/report-cards', component: () => import('../views/ClassReportCardsView.vue'), props: true, meta: { perm: 'report-cards:print', ownHeader: true } },
   { path: '/academic-years', component: () => import('../views/AcademicYearsView.vue'), meta: { perm: 'academics:read' } },
   { path: '/finances', component: () => import('../views/FinanceAccountsView.vue'), meta: { perm: 'finance:read' } },
   { path: '/finances/payments', component: () => import('../views/PaymentsView.vue'), meta: { perm: 'finance:read' } },
   { path: '/finances/sales', component: () => import('../views/SalesView.vue'), meta: { perm: 'sales:read' } },
-  { path: '/finances/sales/:id/receipt', component: () => import('../views/SaleReceiptView.vue'), props: true, meta: { perm: 'sales:read' } },
+  { path: '/finances/sales/:id/receipt', component: () => import('../views/SaleReceiptView.vue'), props: true, meta: { perm: 'sales:read', ownHeader: true } },
   { path: '/finances/items', component: () => import('../views/ItemsView.vue'), meta: { perm: 'items:read' } },
   { path: '/finances/expenses', component: () => import('../views/ExpensesView.vue'), meta: { perm: 'expenses:read' } },
   { path: '/finances/reports', component: () => import('../views/FinanceReportView.vue'), meta: { perm: 'reports:read' } },
-  { path: '/finances/receipts/:id', component: () => import('../views/ReceiptView.vue'), props: true, meta: { perm: 'finance:read' } },
+  { path: '/finances/receipts/:id', component: () => import('../views/ReceiptView.vue'), props: true, meta: { perm: 'finance:read', ownHeader: true } },
   { path: '/timetable', component: () => import('../views/TimetableView.vue'), meta: { perm: 'academics:read' } },
   { path: '/attendance', component: () => import('../views/AttendanceView.vue'), meta: { perm: ATTENDANCE } },
   { path: '/attendance/reports', component: () => import('../views/AttendanceReportView.vue'), meta: { perm: ['attendance:read', 'attendance:take'] } },
@@ -49,7 +50,7 @@ const routes = [
     ['/taxes', 'TaxesView', ['accounting:read', 'taxes:write']],
     ['/settings', 'AccountingSettingsView', ['accounting:read', 'audit:read']],
   ].map(([path, view, perm]) => ({
-    path: `/accounting${path}`, component: () => import(`../views/accounting/${view}.vue`), props: path.includes(':'), meta: { perm, feature: 'accounting' },
+    path: `/accounting${path}`, component: () => import(`../views/accounting/${view}.vue`), props: path.includes(':'), meta: { perm, feature: 'accounting', ownHeader: view === 'PayslipView' },
   })),
   { path: '/forbidden', component: () => import('../views/ForbiddenView.vue') },
   { path: '/:pathMatch(.*)*', redirect: '/' },
